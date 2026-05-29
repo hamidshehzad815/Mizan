@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: theme(fontFamily.body);
+  background: #0b0f19;
+  color: #e9e7e2;
+}
+
+/* subtle geometric background texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(201, 168, 76, 0.35) 0 1px, transparent 1px),
+    radial-gradient(circle at 75% 75%, rgba(201, 168, 76, 0.25) 0 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+#root {
+  min-height: 100%;
+}
