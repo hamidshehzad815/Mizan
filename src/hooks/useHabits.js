@@ -189,25 +189,17 @@ export function useHabits() {
           nextLog,
         })
         if (delta !== 0) {
+          // Each toggle is its own event (mark → unmark → mark must all count).
+          // Idempotent reasons would block re-awarding after undo.
           const reason = reasonForPointEvent({ habit: habitDef, date: today, delta })
-          const { count } = await supabase
-            .from('point_events')
-            .select('id', { head: true, count: 'exact' })
-            .eq('user_id', userId)
-            .eq('date', today)
-            .eq('reason', reason)
-            .limit(1)
-
-          if ((count ?? 0) === 0) {
-            await supabase.from('point_events').insert({
-              user_id: userId,
-              habit_id: habitDef.id,
-              points: delta,
-              reason,
-              date: today,
-            })
-            notifyPointsUpdated()
-          }
+          const { error: pointsError } = await supabase.from('point_events').insert({
+            user_id: userId,
+            habit_id: habitDef.id,
+            points: delta,
+            reason: `${reason}:${crypto.randomUUID()}`,
+            date: today,
+          })
+          if (!pointsError) notifyPointsUpdated()
         }
       }
     },
